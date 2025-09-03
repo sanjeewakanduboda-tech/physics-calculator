@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Calculator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="./manifest.json">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        .container {
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-start justify-center container">
+    <div class="w-full max-w-4xl p-6 bg-gray-800 rounded-2xl shadow-xl space-y-8">
+        <!-- Header with Image -->
+        <div class="flex flex-col items-center justify-center space-y-4">
+            <h1 class="text-4xl font-bold text-center text-gray-100">Physics Calculator</h1>
+            
+        </div>
+
+        <!-- Constants Section -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Physical Constants</h2>
+            <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+                <li><span class="font-bold text-blue-300">Speed of light (c):</span> $$2.99792458 \times 10^8$$ m/s</li>
+                <li><span class="font-bold text-blue-300">Gravitational constant (G):</span> $$6.674 \times 10^{-11} N(m/kg)^2$$</li>
+                <li><span class="font-bold text-blue-300">Planck's constant (h):</span> $$6.626 \times 10^{-34}$$ J s</li>
+                <li><span class="font-bold text-blue-300">Elementary charge (e):</span> $$1.602 \times 10^{-19}$$ C</li>
+                <li><span class="font-bold text-blue-300">Coulomb's constant (k):</span> $$8.987 \times 10^9$$ $$Nm^2/C^2$$</li>
+                <li><span class="font-bold text-blue-300">Avogadro's number ($$N_A$$):</span> $$6.022 \times 10^{23}$$ $$mol^{-1}$$</li>
+                <li><span class="font-bold text-blue-300">Gas constant (R):</span> $$8.314$$ J/(mol·K)</li>
+            </ul>
+        </div>
+
+        <!-- Velocity Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Velocity ($$v = d/t$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="number" id="distance" placeholder="Distance (m)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="time" placeholder="Time (s)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateVelocity()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Velocity</button>
+            </div>
+            <p id="velocity-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- Force Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Force ($$F = ma$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="number" id="mass" placeholder="Mass (kg)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="acceleration" placeholder="Acceleration ($$m/s^2$$)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateForce()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Force</button>
+            </div>
+            <p id="force-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- Kinetic Energy Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Kinetic Energy ($$KE = 1/2 mv^2$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="number" id="ke-mass" placeholder="Mass (kg)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="ke-velocity" placeholder="Velocity (m/s)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateKineticEnergy()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Kinetic Energy</button>
+            </div>
+            <p id="ke-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- Potential Energy Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Potential Energy ($$PE = mgh$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <input type="number" id="pe-mass" placeholder="Mass (kg)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="pe-gravity" placeholder="Gravity ($$m/s^2$$)" value="9.8" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="pe-height" placeholder="Height (m)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculatePotentialEnergy()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Potential Energy</button>
+            </div>
+            <p id="pe-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- Wavelength Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Wavelength ($$\lambda = v/f$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="number" id="wavelength-velocity" placeholder="Velocity (m/s)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="wavelength-frequency" placeholder="Frequency (Hz)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateWavelength()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Wavelength</button>
+            </div>
+            <p id="wavelength-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- Work-Energy Theorem Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Work-Energy Theorem ($$W = \Delta KE$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="number" id="initial-ke" placeholder="Initial Kinetic Energy (J)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="final-ke" placeholder="Final Kinetic Energy (J)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateWorkEnergy()" class="col-span-1 md:col-span-2 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Work</button>
+            </div>
+            <p id="work-energy-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- Projectile Motion Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Projectile Motion</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="number" id="initial-velocity" placeholder="Initial Velocity (m/s)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="angle-degrees" placeholder="Launch Angle (degrees)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateProjectileMotion()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Trajectory</button>
+            </div>
+            <p id="projectile-result-time" class="mt-4 text-base text-blue-300"></p>
+            <p id="projectile-result-height" class="mt-2 text-base text-blue-300"></p>
+            <p id="projectile-result-range" class="mt-2 text-base text-blue-300"></p>
+        </div>
+
+        <!-- Coulomb's Law Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Coulomb's Law ($$F = k \frac{q_1 q_2}{r^2}$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="number" id="charge1" placeholder="Charge 1 ($$q_1$$) (C)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="charge2" placeholder="Charge 2 ($$q_2$$) (C)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="distance-coulomb" placeholder="Distance (m)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateCoulombLaw()" class="col-span-1 md:col-span-3 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Force</button>
+            </div>
+            <p id="coulomb-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- Ideal Gas Law Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Ideal Gas Law ($$PV = nRT$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <input type="number" id="pressure" placeholder="Pressure (Pa)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="volume" placeholder="Volume ($$m^3$$)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="moles" placeholder="Moles (mol)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="temperature" placeholder="Temperature (K)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateIdealGasLaw()" class="col-span-1 md:col-span-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate</button>
+            </div>
+            <p id="ideal-gas-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- Specific Heat Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Specific Heat ($$Q = mc\Delta T$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <input type="number" id="heat-mass" placeholder="Mass (kg)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="specific-heat-cap" placeholder="Specific Heat ($$J/(kg \cdot K)$$) " class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="temp-change" placeholder="Temp Change ($$\Delta T$$) (K)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateSpecificHeat()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Heat (Q)</button>
+            </div>
+            <p id="specific-heat-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- De Broglie Wavelength Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">De Broglie Wavelength ($$\lambda = h/p$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="number" id="db-mass" placeholder="Mass (kg)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="db-velocity" placeholder="Velocity (m/s)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateDeBroglie()" class="col-span-1 md:col-span-2 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Wavelength ($$\lambda$$)</button>
+            </div>
+            <p id="debroglie-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+        
+        <!-- Time Dilation Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Time Dilation ($$t' = \frac{t}{\sqrt{1 - (v/c)^2}}$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="number" id="proper-time" placeholder="Proper Time (t) (s)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="relativistic-velocity" placeholder="Velocity (v) (m/s)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateTimeDilation()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Dilated Time</button>
+            </div>
+            <p id="time-dilation-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+        
+        <!-- Lorentz Force Card (Simplified to magnetic force) -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Lorentz Force ($$F = qvB\sin\theta$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <input type="number" id="lorentz-charge" placeholder="Charge (q) (C)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="lorentz-velocity" placeholder="Velocity (v) (m/s)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="lorentz-b-field" placeholder="Magnetic Field (B) (T)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="lorentz-angle" placeholder="Angle ($$\theta$$) (degrees)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateLorentzForce()" class="col-span-1 md:col-span-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Lorentz Force</button>
+            </div>
+            <p id="lorentz-force-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- Thermal Expansion Card -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg transition-transform transform hover:scale-105">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Thermal Expansion ($$\Delta L = \alpha L_0 \Delta T$$)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="number" id="thermal-alpha" placeholder="Coefficient ($$\alpha$$) ($$/K$$)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="thermal-length" placeholder="Initial Length ($$L_0$$) (m)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="thermal-temp" placeholder="Temp Change ($$\Delta T$$) (K)" class="w-full p-3 rounded-md bg-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button onclick="calculateThermalExpansion()" class="col-span-1 md:col-span-3 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-md transition duration-300">Calculate Expansion ($$\Delta L$$)</button>
+            </div>
+            <p id="thermal-expansion-result" class="mt-4 text-xl font-medium text-center text-blue-300"></p>
+        </div>
+
+        <!-- Saved Calculations Section -->
+        <div id="saved-calculations-section" class="p-6 bg-gray-700 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Saved Calculations</h2>
+            <div id="saved-list" class="space-y-4">
+                <p class="text-center text-gray-400">No saved calculations yet.</p>
+            </div>
+        </div>
+
+        <!-- Privacy Policy Section -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Privacy Policy</h2>
+            <p class="text-sm text-gray-300">
+                This Physics Calculator is an educational tool designed for simplicity and privacy. We want to be clear about how we handle your data. This privacy policy outlines our commitment to your privacy.
+            </p>
+            <br>
+            <h3 class="text-lg font-semibold text-white">1. Data Collection</h3>
+            <p class="text-sm text-gray-300">
+                This application does not collect, store, or transmit any personal data. It does not use cookies, trackers, or any form of external analytics. All data related to your calculations and saved history is stored locally within your browser's local storage.
+            </p>
+            <br>
+            <h3 class="text-lg font-semibold text-white">2. Data Security</h3>
+            <p class="text-sm text-gray-300">
+                Since no data is collected or transmitted, there is no risk of your information being intercepted by third parties. Your data remains solely on your device.
+            </p>
+            <br>
+            <h3 class="text-lg font-semibold text-white">3. Third-Party Services</h3>
+            <p class="text-sm text-gray-300">
+                This app does not integrate with any third-party services for data collection, advertising, or analytics.
+            </p>
+            <br>
+            <h3 class="text-lg font-semibold text-white">4. Disclaimer</h3>
+            <p class="text-sm text-gray-300">
+                This privacy policy is a template provided for informational purposes only and should not be considered legal advice.
+            </p>
+        </div>
+
+        <!-- F&Q Section -->
+        <div class="p-6 bg-gray-700 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Frequently Asked Questions (F&Q)</h2>
+            <div class="space-y-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-white">Q: Is my data safe?</h3>
+                    <p class="text-sm text-gray-300">
+                        A: Yes, absolutely. All calculations and saved history are stored locally on your device's browser using local storage. Nothing is sent to a server, so your data never leaves your device.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white">Q: How do I save a calculation?</h3>
+                    <p class="text-sm text-gray-300">
+                        A: After you perform a calculation, a button will appear that allows you to save it. You can give it a name and add notes to help you remember the problem later.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white">Q: What do the color tags mean for saved calculations?</h3>
+                    <p class="text-sm text-gray-300">
+                        A: The tags are for organizing your problems:
+                        <ul class="list-disc list-inside ml-4 mt-1">
+                            <li><span class="font-bold text-green-400">Solved:</span> For problems you have mastered.</li>
+                            <li><span class="font-bold text-yellow-400">Still Trying:</span> For problems you are currently working on.</li>
+                            <li><span class="font-bold text-red-400">Needs Review:</span> For problems that were incorrect or need more study.</li>
+                        </ul>
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white">Q: Why is this a single HTML file?</h3>
+                    <p class="text-sm text-gray-300">
+                        A: This application is built as a single file to make it easy to use offline, share, and embed. It contains all the necessary code (HTML, CSS, and JavaScript) in one place.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Message Box for Errors -->
+        <div id="message-box" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-red-700 text-white p-6 rounded-xl shadow-2xl z-50 transition-opacity duration-300 hidden">
+            <div class="flex flex-col items-center">
+                <p id="message-text" class="text-lg font-semibold text-center"></p>
+                <button onclick="hideMessage()" class="mt-4 bg-red-800 hover:bg-red-900 text-white font-bold py-2 px-4 rounded-md transition duration-300">OK</button>
+            </div>
+        </div>
+
+        <!-- Modal for saving calculations -->
+        <div id="save-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-md space-y-4">
+                <h3 class="text-2xl font-bold text-white">Save Calculation</h3>
+                <input type="text" id="save-name" placeholder="Give it a name (e.g., 'Physics Homework')" class="w-full p-3 rounded-md bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <textarea id="save-notes" placeholder="Add some notes about this problem..." rows="4" class="w-full p-3 rounded-md bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                
+                <div class="flex space-x-2 mt-4">
+                    <button id="tag-solved" onclick="selectTag('Solved')" class="flex-1 py-2 px-4 rounded-md text-sm font-semibold transition duration-300 bg-gray-600 text-white hover:bg-green-600 hover:text-white">Solved</button>
+                    <button id="tag-still-trying" onclick="selectTag('Still Trying')" class="flex-1 py-2 px-4 rounded-md text-sm font-semibold transition duration-300 bg-gray-600 text-white hover:bg-yellow-600 hover:text-white">Still Trying</button>
+                    <button id="tag-needs-review" onclick="selectTag('Needs Review')" class="flex-1 py-2 px-4 rounded-md text-sm font-semibold transition duration-300 bg-gray-600 text-white hover:bg-red-600 hover:text-white">Needs Review</button>
+                </div>
+                
+                <div class="flex justify-end space-x-4">
+                    <button onclick="saveCalculation()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md transition duration-300">Save</button>
+                    <button onclick="hideSaveModal()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-md transition duration-300">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LaTeX for formulas -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+        // Physical Constants
+        const C_LIGHT = 299792458; // Speed of light
+        const K_COULOMB = 8.9875517873681764e9; // Coulomb's constant
+        const G_GRAVITY = 9.8; // Standard gravity on Earth
+        const R_GAS = 8.314; // Ideal gas constant
+        const H_PLANCK = 6.62607015e-34; // Planck's constant
+
+        let currentCalculation = null;
+        let currentTag = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSavedCalculations();
+        });
+
+        // Function to show the save modal
+        function showSaveModal(formula, inputs, result) {
+            currentCalculation = {
+                id: crypto.randomUUID(),
+                formula: formula,
+                inputs: inputs,
+                result: result,
+                timestamp: new Date().toLocaleString()
+            };
+            document.getElementById('save-name').value = '';
+            document.getElementById('save-notes').value = '';
+            currentTag = '';
+            // Reset tag button styles
+            document.getElementById('tag-solved').classList.remove('bg-green-500', 'bg-green-600');
+            document.getElementById('tag-still-trying').classList.remove('bg-yellow-500', 'bg-yellow-600');
+            document.getElementById('tag-needs-review').classList.remove('bg-red-500', 'bg-red-600');
+            document.getElementById('tag-solved').classList.add('bg-gray-600');
+            document.getElementById('tag-still-trying').classList.add('bg-gray-600');
+            document.getElementById('tag-needs-review').classList.add('bg-gray-600');
+            
+            document.getElementById('save-modal').classList.remove('hidden');
+        }
+
+        // Function to hide the save modal
+        function hideSaveModal() {
+            document.getElementById('save-modal').classList.add('hidden');
+            currentCalculation = null;
+        }
+
+        // Function to select a tag
+        function selectTag(tag) {
+            currentTag = tag;
+            const buttons = ['tag-solved', 'tag-still-trying', 'tag-needs-review'];
+            buttons.forEach(btnId => {
+                document.getElementById(btnId).classList.remove('bg-green-500', 'bg-green-600', 'bg-yellow-500', 'bg-yellow-600', 'bg-red-500', 'bg-red-600');
+                document.getElementById(btnId).classList.add('bg-gray-600');
+            });
+            
+            let colorClass = '';
+            switch(tag) {
+                case 'Solved': colorClass = 'bg-green-500'; break;
+                case 'Still Trying': colorClass = 'bg-yellow-500'; break;
+                case 'Needs Review': colorClass = 'bg-red-500'; break;
+            }
+            document.getElementById(`tag-${tag.toLowerCase().replace(' ', '-')}`).classList.remove('bg-gray-600');
+            document.getElementById(`tag-${tag.toLowerCase().replace(' ', '-')}`).classList.add(colorClass);
+        }
+
+        // Function to save a calculation to localStorage
+        function saveCalculation() {
+            if (!currentCalculation) return;
+
+            const name = document.getElementById('save-name').value || `Untitled ${currentCalculation.formula}`;
+            const notes = document.getElementById('save-notes').value;
+            currentCalculation.name = name;
+            currentCalculation.notes = notes;
+            currentCalculation.tag = currentTag;
+
+            let saved = JSON.parse(localStorage.getItem('physicsCalculations') || '[]');
+            saved.push(currentCalculation);
+            localStorage.setItem('physicsCalculations', JSON.stringify(saved));
+            
+            hideSaveModal();
+            loadSavedCalculations();
+        }
+
+        // Function to load and display saved calculations
+        function loadSavedCalculations() {
+            const savedList = document.getElementById('saved-list');
+            const saved = JSON.parse(localStorage.getItem('physicsCalculations') || '[]');
+            savedList.innerHTML = '';
+            
+            if (saved.length === 0) {
+                savedList.innerHTML = '<p class="text-center text-gray-400">No saved calculations yet.</p>';
+                return;
+            }
+
+            saved.forEach(calc => {
+                const item = document.createElement('div');
+                item.className = 'p-4 bg-gray-600 rounded-lg flex flex-col md:flex-row justify-between items-start md:items-center space-y-2 md:space-y-0';
+                
+                let tagHtml = '';
+                let tagColor = '';
+                switch(calc.tag) {
+                    case 'Solved': tagColor = 'bg-green-500'; break;
+                    case 'Still Trying': tagColor = 'bg-yellow-500'; break;
+                    case 'Needs Review': tagColor = 'bg-red-500'; break;
+                }
+                if (calc.tag) {
+                    tagHtml = `<span class="px-2 py-1 rounded-full text-xs font-semibold text-white ${tagColor}">${calc.tag}</span>`;
+                }
+
+                const content = document.createElement('div');
+                content.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <h3 class="text-lg font-semibold text-white">${calc.name}</h3>
+                        ${tagHtml}
+                    </div>
+                    <p class="text-sm text-gray-300">Formula: ${calc.formula}</p>
+                    <p class="text-sm text-gray-300">${Object.entries(calc.inputs).map(([key, value]) => `${key}: ${value}`).join(', ')}</p>
+                    <p class="text-sm text-blue-300 font-medium">${calc.result}</p>
+                    <p class="text-xs text-gray-400 mt-1">Notes: ${calc.notes || 'None'}</p>
+                `;
+                
+                const actions = document.createElement('div');
+                actions.className = 'flex space-x-2';
+                
+                const loadBtn = document.createElement('button');
+                loadBtn.textContent = 'Load';
+                loadBtn.className = 'bg-blue-500 hover:bg-blue-600 text-white font-bold py-1 px-3 rounded-md transition duration-300 text-sm';
+                loadBtn.onclick = () => loadCalculation(calc.id);
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.className = 'bg-red-500 hover:bg-red-600 text-white font-bold py-1 px-3 rounded-md transition duration-300 text-sm';
+                deleteBtn.onclick = () => deleteCalculation(calc.id);
+
+                actions.appendChild(loadBtn);
+                actions.appendChild(deleteBtn);
+                
+                item.appendChild(content);
+                item.appendChild(actions);
+                savedList.appendChild(item);
+            });
+        }
+
+        // Function to load a specific calculation
+        function loadCalculation(id) {
+            const saved = JSON.parse(localStorage.getItem('physicsCalculations') || '[]');
+            const calc = saved.find(c => c.id === id);
+            if (!calc) {
+                showMessage('Calculation not found.');
+                return;
+            }
+
+            // Populate inputs and re-run the calculation
+            switch (calc.formula) {
+                case 'Velocity':
+                    document.getElementById('distance').value = calc.inputs.distance;
+                    document.getElementById('time').value = calc.inputs.time;
+                    calculateVelocity();
+                    break;
+                case 'Force':
+                    document.getElementById('mass').value = calc.inputs.mass;
+                    document.getElementById('acceleration').value = calc.inputs.acceleration;
+                    calculateForce();
+                    break;
+                case 'Kinetic Energy':
+                    document.getElementById('ke-mass').value = calc.inputs.mass;
+                    document.getElementById('ke-velocity').value = calc.inputs.velocity;
+                    calculateKineticEnergy();
+                    break;
+                case 'Potential Energy':
+                    document.getElementById('pe-mass').value = calc.inputs.mass;
+                    document.getElementById('pe-gravity').value = calc.inputs.gravity;
+                    document.getElementById('pe-height').value = calc.inputs.height;
+                    calculatePotentialEnergy();
+                    break;
+                case 'Wavelength':
+                    document.getElementById('wavelength-velocity').value = calc.inputs.velocity;
+                    document.getElementById('wavelength-frequency').value = calc.inputs.frequency;
+                    calculateWavelength();
+                    break;
+                case 'Work-Energy Theorem':
+                    document.getElementById('initial-ke').value = calc.inputs.initialKE;
+                    document.getElementById('final-ke').value = calc.inputs.finalKE;
+                    calculateWorkEnergy();
+                    break;
+                case 'Projectile Motion':
+                    document.getElementById('initial-velocity').value = calc.inputs.initialVelocity;
+                    document.getElementById('angle-degrees').value = calc.inputs.angleDegrees;
+                    calculateProjectileMotion();
+                    break;
+                case 'Coulomb\'s Law':
+                    document.getElementById('charge1').value = calc.inputs.charge1;
+                    document.getElementById('charge2').value = calc.inputs.charge2;
+                    document.getElementById('distance-coulomb').value = calc.inputs.distance;
+                    calculateCoulombLaw();
+                    break;
+                case 'Ideal Gas Law':
+                    document.getElementById('pressure').value = calc.inputs.pressure || '';
+                    document.getElementById('volume').value = calc.inputs.volume || '';
+                    document.getElementById('moles').value = calc.inputs.moles || '';
+                    document.getElementById('temperature').value = calc.inputs.temperature || '';
+                    calculateIdealGasLaw();
+                    break;
+                case 'Specific Heat':
+                    document.getElementById('heat-mass').value = calc.inputs.mass;
+                    document.getElementById('specific-heat-cap').value = calc.inputs.specificHeatCap;
+                    document.getElementById('temp-change').value = calc.inputs.tempChange;
+                    calculateSpecificHeat();
+                    break;
+                case 'De Broglie Wavelength':
+                    document.getElementById('db-mass').value = calc.inputs.mass;
+                    document.getElementById('db-velocity').value = calc.inputs.velocity;
+                    calculateDeBroglie();
+                    break;
+                case 'Time Dilation':
+                    document.getElementById('proper-time').value = calc.inputs.properTime;
+                    document.getElementById('relativistic-velocity').value = calc.inputs.velocity;
+                    calculateTimeDilation();
+                    break;
+                case 'Lorentz Force':
+                    document.getElementById('lorentz-charge').value = calc.inputs.charge;
+                    document.getElementById('lorentz-velocity').value = calc.inputs.velocity;
+                    document.getElementById('lorentz-b-field').value = calc.inputs.magneticField;
+                    document.getElementById('lorentz-angle').value = calc.inputs.angleDegrees;
+                    calculateLorentzForce();
+                    break;
+                case 'Thermal Expansion':
+                    document.getElementById('thermal-alpha').value = calc.inputs.alpha;
+                    document.getElementById('thermal-length').value = calc.inputs.initialLength;
+                    document.getElementById('thermal-temp').value = calc.inputs.tempChange;
+                    calculateThermalExpansion();
+                    break;
+            }
+            showMessage(`Loaded calculation: "${calc.name}"`);
+        }
+
+        // Function to delete a calculation
+        function deleteCalculation(id) {
+            let saved = JSON.parse(localStorage.getItem('physicsCalculations') || '[]');
+            saved = saved.filter(c => c.id !== id);
+            localStorage.setItem('physicsCalculations', JSON.stringify(saved));
+            loadSavedCalculations();
+        }
+
+        // Function to show a custom message box instead of alert()
+        function showMessage(message) {
+            const messageBox = document.getElementById('message-box');
+            const messageText = document.getElementById('message-text');
+            messageText.textContent = message;
+            messageBox.classList.remove('hidden');
+        }
+
+        // Function to hide the custom message box
+        function hideMessage() {
+            const messageBox = document.getElementById('message-box');
+            messageBox.classList.add('hidden');
+        }
+
+        // Function to check if a value is a valid number
+        function isValid(value) {
+            return !isNaN(parseFloat(value)) && isFinite(value) && value !== '';
+        }
+
+        // Functions to calculate and trigger save modal
+        function calculateVelocity() {
+            const distance = document.getElementById('distance').value;
+            const time = document.getElementById('time').value;
+            const resultElement = document.getElementById('velocity-result');
+
+            if (!isValid(distance) || !isValid(time) || parseFloat(time) === 0) {
+                showMessage('Please enter valid, non-zero numbers for distance and time.');
+                resultElement.textContent = '';
+                return;
+            }
+
+            const velocity = parseFloat(distance) / parseFloat(time);
+            const result = `Velocity: ${velocity.toFixed(2)} m/s`;
+            resultElement.textContent = result;
+            
+            showSaveModal('Velocity', { distance, time }, result);
+        }
+
+        function calculateForce() {
+            const mass = document.getElementById('mass').value;
+            const acceleration = document.getElementById('acceleration').value;
+            const resultElement = document.getElementById('force-result');
+
+            if (!isValid(mass) || !isValid(acceleration)) {
+                showMessage('Please enter valid numbers for mass and acceleration.');
+                resultElement.textContent = '';
+                return;
+            }
+
+            const force = parseFloat(mass) * parseFloat(acceleration);
+            const result = `Force: ${force.toFixed(2)} N`;
+            resultElement.textContent = result;
+            
+            showSaveModal('Force', { mass, acceleration }, result);
+        }
+
+        function calculateKineticEnergy() {
+            const mass = document.getElementById('ke-mass').value;
+            const velocity = document.getElementById('ke-velocity').value;
+            const resultElement = document.getElementById('ke-result');
+
+            if (!isValid(mass) || !isValid(velocity)) {
+                showMessage('Please enter valid numbers for mass and velocity.');
+                resultElement.textContent = '';
+                return;
+            }
+
+            const kineticEnergy = 0.5 * parseFloat(mass) * Math.pow(parseFloat(velocity), 2);
+            const result = `Kinetic Energy: ${kineticEnergy.toFixed(2)} J`;
+            resultElement.textContent = result;
+            
+            showSaveModal('Kinetic Energy', { mass, velocity }, result);
+        }
+
+        function calculatePotentialEnergy() {
+            const mass = document.getElementById('pe-mass').value;
+            const gravity = document.getElementById('pe-gravity').value;
+            const height = document.getElementById('pe-height').value;
+            const resultElement = document.getElementById('pe-result');
+
+            if (!isValid(mass) || !isValid(gravity) || !isValid(height)) {
+                showMessage('Please enter valid numbers for mass, gravity, and height.');
+                resultElement.textContent = '';
+                return;
+            }
+
+            const potentialEnergy = parseFloat(mass) * parseFloat(gravity) * parseFloat(height);
+            const result = `Potential Energy: ${potentialEnergy.toFixed(2)} J`;
+            resultElement.textContent = result;
+            
+            showSaveModal('Potential Energy', { mass, gravity, height }, result);
+        }
+
+        function calculateWavelength() {
+            const velocity = document.getElementById('wavelength-velocity').value;
+            const frequency = document.getElementById('wavelength-frequency').value;
+            const resultElement = document.getElementById('wavelength-result');
+
+            if (!isValid(velocity) || !isValid(frequency) || parseFloat(frequency) === 0) {
+                showMessage('Please enter valid, non-zero numbers for velocity and frequency.');
+                resultElement.textContent = '';
+                return;
+            }
+
+            const wavelength = parseFloat(velocity) / parseFloat(frequency);
+            const result = `Wavelength ($$\lambda$$): ${wavelength.toFixed(2)} m`;
+            resultElement.textContent = result;
+            
+            showSaveModal('Wavelength', { velocity, frequency }, result);
+        }
+
+        function calculateWorkEnergy() {
+            const initialKE = document.getElementById('initial-ke').value;
+            const finalKE = document.getElementById('final-ke').value;
+            const resultElement = document.getElementById('work-energy-result');
+
+            if (!isValid(initialKE) || !isValid(finalKE)) {
+                showMessage('Please enter valid numbers for both kinetic energies.');
+                resultElement.textContent = '';
+                return;
+            }
+
+            const work = parseFloat(finalKE) - parseFloat(initialKE);
+            const result = `Work: ${work.toFixed(2)} J`;
+            resultElement.textContent = result;
+            
+            showSaveModal('Work-Energy Theorem', { initialKE, finalKE }, result);
+        }
+        
+        function calculateProjectileMotion() {
+            const initialVelocity = parseFloat(document.getElementById('initial-velocity').value);
+            const angleDegrees = parseFloat(document.getElementById('angle-degrees').value);
+            const resultTimeElement = document.getElementById('projectile-result-time');
+            const resultHeightElement = document.getElementById('projectile-result-height');
+            const resultRangeElement = document.getElementById('projectile-result-range');
+            
+            if (!isValid(initialVelocity) || !isValid(angleDegrees)) {
+                showMessage
